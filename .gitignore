@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project dataset (download from Kaggle, never commit)
+data/*.csv
+data/**/*.csv
+
+# Apache Spark local artifacts
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Local virtual environments
+.venv/
+venv/
+
+# OS metadata
+.DS_Store
+Thumbs.db

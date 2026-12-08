@@ -1,0 +1,7 @@
+# Core runtime
+pyspark>=4.0,<5.0
+numpy>=1.26,<3.0
+pandas>=2.2,<3.0
+
+# Interactive experiments
+jupyterlab>=4.2,<5.0
