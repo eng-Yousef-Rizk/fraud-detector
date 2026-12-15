@@ -1,6 +1,10 @@
 x-spark: &spark
   build: .
   image: fraud-spark:4.0.5
+  volumes:
+    - ./src:/app/src:ro
+    - ./data:/app/data:ro
+    - ./results:/app/results
 
 services:
   spark-master:
