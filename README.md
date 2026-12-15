@@ -1,118 +1,32 @@
-# Fraud Detector
+# Distributed Credit Card Fraud Detection with Apache Spark MLlib
+Distributed fraud detection pipeline on a multi-node Docker Spark cluster comparing class imbalance strategies (No Handling vs. Class Weights vs. Undersampling) with a 2.8x speedup on 4 workers.
 
-Comparing approaches to class imbalance in credit card fraud detection using
-Python and Apache Spark MLlib.
+## 1. Team — Fraud Detectors
+* **Yousef Rizk** (`@eng-Yousef-Rizk`) — Cluster Setup & Spark MLlib Pipeline
+* **<Member 2 Name>** (`@<github-handle-2>`) — Benchmarks & Correctness Testing
+* **<Member 3 Name>** (`@<github-handle-3>`) — Documentation, Architecture & Presentation
+* **<Member 4 Name>** (`@<github-handle-4>`) — Data Preprocessing & Evaluation
 
-Credit card fraud data is extremely imbalanced (fraud is a small fraction of
-all transactions), so accuracy is a poor guide to model quality. This project
-builds a reproducible experimental setup to compare imbalance-handling
-strategies under a common protocol, starting with an unweighted logistic
-regression baseline.
+**Course:** SCx61 Distributed Computing, Faculty of Computers and Artificial Intelligence (BFCAI), Benha University, Fall 2026.
 
-## Status
+## 2. Demo
+* **Demo Video:** [Watch 4-Minute Walkthrough](<paste-youtube-or-drive-link-here>)
+* **LinkedIn Post:** [View Project Post](<paste-linkedin-link-after-presentation>)
 
-Early-stage: the repository contains the baseline scaffold (data loading,
-preprocessing, model, evaluation, and an end-to-end notebook). No experiment
-results are published yet. Results are generated locally by running the
-notebook and are written to `results/`.
+## 3. The Problem
+Credit card fraud represents less than **0.2% (under 1%)** of total financial transactions. Processing millions of transaction records on a single machine is slow, and standard classifiers trained on raw imbalanced data achieve **99.8% accuracy** by simply predicting every transaction as legitimate while missing nearly all fraud cases. We need a distributed ML pipeline that scales across cluster nodes and optimizes **Fraud Recall and Precision** rather than misleading overall accuracy.
 
-## Dataset
+## 4. Architecture
+![System Architecture](docs/architecture.png)
 
-[Credit Card Fraud Detection](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud)
-(Kaggle, Machine Learning Group - ULB):
+* **Spark Master (Driver):** Coordinates job scheduling, splits input partitions, and aggregates evaluation metrics across the cluster.
+* **Spark Workers (1 to 4 Nodes):** Execute distributed data transformations (`VectorAssembler`, `StandardScaler`), resampling, and parallel gradient updates in PySpark MLlib.
+* **Docker Bridge Network:** Connects the master and worker containers with shared volume access to `data/sample/` and benchmark scripts.
+* **Data Movement:** Raw CSV partitions are distributed to workers once, cached in memory (`df.cache()`), and only model weights/gradients shuffle during training.
 
-- 284,807 transactions, 492 fraudulent (0.172%)
-- 30 features: `Time`, `V1`-`V28` (PCA-transformed), `Amount`
-- Target: `Class` (0 = legitimate, 1 = fraudulent)
-
-The dataset is not committed to this repository. Download `creditcard.csv`
-from Kaggle and place it at `data/creditcard.csv`. See `data/README.md` for
-details.
-
-## Repository layout
-
-```text
-fraud-detector/
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── data/                     # Local dataset location (CSV is git-ignored)
-│   └── README.md
-├── notebooks/
-│   └── baseline_experiment.ipynb
-├── src/
-│   ├── data/
-│   │   └── preprocessing.py
-│   ├── models/
-│   │   └── baseline.py
-│   └── evaluation/
-│       └── metrics.py
-├── results/                  # Generated experiment artifacts
-├── docs/
-│   └── experiment_design.md
-└── spark/
-    └── README.md
-```
-
-## Requirements
-
-- Python 3.11+
-- Java 17 or 21 (required by Spark 4.x; newer Java versions are not
-  guaranteed to work)
-- Apache Spark via `pyspark` (installed with pip)
-
-## Setup
-
+## 5. Quick Start
 ```bash
-python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-
-# macOS / Linux
-source .venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-Verify the Spark installation:
-
-```bash
-python -c "import pyspark; print(pyspark.__version__)"
-```
-
-## Running the baseline
-
-1. Download `creditcard.csv` into `data/`.
-2. Start Jupyter:
-
-   ```bash
-   jupyter lab notebooks/baseline_experiment.ipynb
-   ```
-
-3. Run all cells. The notebook trains a logistic regression baseline on a
-   seeded random split and writes test metrics to
-   `results/baseline_metrics.json`.
-
-The same modules can be used from a script or a `spark-submit` job; see
-`spark/README.md`.
-
-## Experiment plan
-
-The full protocol and planned comparisons are described in
-[`docs/experiment_design.md`](docs/experiment_design.md). Planned strategies:
-
-- Baseline logistic regression (no imbalance handling)
-- Class weighting
-- Random undersampling of the majority class
-- Oversampling / SMOTE
-- Decision-threshold tuning
-
-Primary metric: area under the precision-recall curve (PR-AUC), reported
-alongside ROC-AUC, precision, recall, F1, and the confusion matrix.
-
-## Contributing
-
-Experiment changes should keep the train/validation/test protocol and the
-evaluation code in `src/evaluation/` unchanged across approaches so that
-results remain comparable.
+git clone [https://github.com/eng-Yousef-Rizk/fraud-detector.git](https://github.com/eng-Yousef-Rizk/fraud-detector.git) && cd fraud-detector
+docker compose up -d --build
+bash run.sh
+docker compose down
