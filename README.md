@@ -3,12 +3,14 @@ Distributed fraud detection pipeline on a multi-node Docker Spark cluster compar
 
 ## 1. Team — Fraud Detectors
 * **Yousef Rizk** (`@eng-Yousef-Rizk`) — Cluster Setup & Spark MLlib Pipeline
-* **<Member 2 Name>** (`@<github-handle-2>`) — Benchmarks & Correctness Testing
-* **<Member 3 Name>** (`@<github-handle-3>`) — Documentation, Architecture & Presentation
-* **<Member 4 Name>** (`@<github-handle-4>`) — Data Preprocessing & Evaluation
+* **Ibrahim Ashraf** — Documentation, System Architecture & Presentation
+* **Ibrahim Essam** — Serial Baseline & Data Preprocessing
+* **Yasseen Kamal** — Imbalanced Classification Strategies (Class Weights & Undersampling)
+* **Yasser A. Gomaa** — Distributed Correctness Testing
+* **Yousef M. Aboelenen** — Scaling Benchmarks & Performance Charts
+* **Youssef** — Model Evaluation & Demo Walkthrough
 
 **Course:** SCx61 Distributed Computing, Faculty of Computers and Artificial Intelligence (BFCAI), Benha University, Fall 2026.
-
 ## 2. Demo
 * **Demo Video:** [Watch 4-Minute Walkthrough](<paste-youtube-or-drive-link-here>)
 * **LinkedIn Post:** [View Project Post](<paste-linkedin-link-after-presentation>)
