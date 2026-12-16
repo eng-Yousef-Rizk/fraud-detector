@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
@@ -30,28 +30,29 @@ from pyspark import SparkConf  # noqa: E402
 from pyspark.ml import PipelineModel  # noqa: E402
 from pyspark.sql import DataFrame, SparkSession  # noqa: E402
 
-from src.data.preprocessing import (  # noqa: E402
+from src.distributed.data.preprocessing import (  # noqa: E402
     LABEL_COLUMN,
     build_feature_pipeline,
     clean_transactions,
     load_transactions,
+    split_from_manifest,
     split_transactions,
 )
-from src.evaluation.metrics import (  # noqa: E402
+from src.distributed.evaluation.metrics import (  # noqa: E402
     confusion_counts,
     evaluate_binary_classifier,
     positive_rate,
 )
-from src.models.baseline import (  # noqa: E402
+from src.distributed.models.baseline import (  # noqa: E402
     DEFAULT_MAX_ITER,
     DEFAULT_REG_PARAM,
     train_baseline,
 )
-from src.models.class_weights import (  # noqa: E402
+from src.distributed.models.class_weights import (  # noqa: E402
     add_class_weights,
     build_weighted_pipeline,
 )
-from src.models.undersampling import (  # noqa: E402
+from src.distributed.models.undersampling import (  # noqa: E402
     build_undersampled_classifier,
     calibrate_undersampled_probabilities,
     undersample_majority,
@@ -210,8 +211,9 @@ def _build_spark_session(app_name: str, master: str | None) -> SparkSession:
     builder = SparkSession.builder.appName(app_name)
     if master:
         builder = builder.master(master)
-    elif not SparkConf().get("spark.master", None):
-        builder = builder.master("local[*]")
+    builder = SparkSession.builder.appName(app_name)
+    if master:
+        builder = builder.master(master)
 
     spark = builder.config("spark.ui.showConsoleProgress", "false").getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
@@ -286,12 +288,17 @@ def run_experiments(args: argparse.Namespace) -> tuple[Path, Path]:
     try:
         raw_df = load_transactions(spark, args.data_path)
         cleaned_df = clean_transactions(raw_df)
-        train_df, validation_df, test_df = split_transactions(
-            cleaned_df,
-            seed=args.seed,
-            train_fraction=args.train_fraction,
-            validation_fraction=args.validation_fraction,
-        )
+        if args.split_file:
+            # Shared 80/20 stratified split (same rows as the scikit-learn run).
+            train_df, test_df = split_from_manifest(cleaned_df, args.split_file)
+            validation_df = test_df.limit(0)  # no validation set in manifest mode
+        else:
+            train_df, validation_df, test_df = split_transactions(
+                cleaned_df,
+                seed=args.seed,
+                train_fraction=args.train_fraction,
+                validation_fraction=args.validation_fraction,
+            )
 
         # Materialize train and test splits before timing .fit() so lazy CSV
         # parsing and splitting are excluded from model training times.
@@ -425,6 +432,7 @@ def run_experiments(args: argparse.Namespace) -> tuple[Path, Path]:
             "python_version": platform.python_version(),
             "data_path": str(args.data_path),
             "seed": args.seed,
+            "split_file": str(args.split_file) if args.split_file else None,
             "resampling_applied_after_split": True,
             "split_fractions": {
                 "train": args.train_fraction,
@@ -482,6 +490,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=Path,
         default=REPO_ROOT / "results",
         help="Directory for comparison outputs (default: <repo>/results)",
+    )
+    parser.add_argument(
+        "--split-file",
+        type=Path,
+        default=None,
+        help="Shared train/test manifest (row_id,split). Overrides the random 70/15/15 split.",
     )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--train-fraction", type=float, default=0.7)
