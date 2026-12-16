@@ -238,3 +238,11 @@ venv/
 # OS metadata
 .DS_Store
 Thumbs.db
+
+# committed small sample (<5 MB); generated manifests stay ignored
+!data/sample/
+!data/sample/*.csv
+
+results/correctness_*/
+results/bench/
+results/bench_*.log

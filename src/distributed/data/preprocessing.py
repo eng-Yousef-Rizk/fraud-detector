@@ -14,8 +14,11 @@ from pyspark.ml import Pipeline
 from pyspark.ml.feature import StandardScaler, VectorAssembler
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
+from pyspark.sql.types import LongType, StructField, StructType
 
 LABEL_COLUMN = "Class"
+ROW_ID_COLUMN = "row_id"
+SPLIT_COLUMN = "split"
 TIME_COLUMN = "Time"
 AMOUNT_COLUMN = "Amount"
 V_COLUMNS: tuple[str, ...] = tuple(f"V{i}" for i in range(1, 29))
@@ -100,6 +103,43 @@ def split_transactions(
         [train_fraction, validation_fraction, test_fraction], seed=seed
     )
     return train, validation, test
+
+
+def add_row_id(df: DataFrame) -> DataFrame:
+    """Attach a 0-based ``row_id`` equal to the row's position in the CSV file.
+
+    ``zipWithIndex`` numbers rows partition by partition in file order, so the
+    ids match the pandas index used by ``data/make_split.py``. This relies on
+    ``clean_transactions`` not dropping rows (creditcard.csv has no nulls).
+    """
+    schema = StructType(
+        list(df.schema.fields) + [StructField(ROW_ID_COLUMN, LongType(), False)]
+    )
+    indexed = df.rdd.zipWithIndex().map(lambda pair: (*pair[0], pair[1]))
+    return df.sparkSession.createDataFrame(indexed, schema)
+
+
+def split_from_manifest(
+    df: DataFrame, manifest_path: str | Path
+) -> tuple[DataFrame, DataFrame]:
+    """Split ``df`` into (train, test) using a shared manifest file.
+
+    The manifest (``row_id,split``) is created once by ``data/make_split.py`` so
+    the scikit-learn baseline and the Spark pipeline use exactly the same rows.
+    """
+    manifest_file = Path(manifest_path)
+    if not manifest_file.is_file():
+        raise FileNotFoundError(
+            f"Split manifest not found at {manifest_file}. "
+            "Create it with: python3 data/make_split.py"
+        )
+    manifest = df.sparkSession.read.csv(str(manifest_file), header=True, inferSchema=True)
+    keyed = add_row_id(df)
+    joined = keyed.join(F.broadcast(manifest), on=ROW_ID_COLUMN, how="inner")
+    drop_cols = (ROW_ID_COLUMN, SPLIT_COLUMN)
+    train = joined.filter(F.col(SPLIT_COLUMN) == "train").drop(*drop_cols)
+    test = joined.filter(F.col(SPLIT_COLUMN) == "test").drop(*drop_cols)
+    return train, test
 
 
 def build_feature_pipeline(

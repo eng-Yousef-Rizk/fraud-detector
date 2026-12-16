@@ -15,8 +15,8 @@ from pyspark.ml.functions import vector_to_array
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
-from src.data.preprocessing import LABEL_COLUMN, build_feature_pipeline
-from src.models.baseline import (
+from src.distributed.data.preprocessing import LABEL_COLUMN, build_feature_pipeline
+from src.distributed.models.baseline import (
     DEFAULT_MAX_ITER,
     DEFAULT_REG_PARAM,
     FEATURES_COLUMN,

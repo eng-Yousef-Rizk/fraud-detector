@@ -13,7 +13,7 @@ from pyspark.ml.evaluation import BinaryClassificationEvaluator
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
-from src.data.preprocessing import LABEL_COLUMN
+from src.distributed.data.preprocessing import LABEL_COLUMN
 
 PREDICTION_COLUMN = "prediction"
 RAW_PREDICTION_COLUMN = "rawPrediction"

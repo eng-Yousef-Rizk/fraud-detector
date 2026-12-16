@@ -11,7 +11,7 @@ from pyspark.ml import Pipeline, PipelineModel
 from pyspark.ml.classification import LogisticRegression
 from pyspark.sql import DataFrame
 
-from src.data.preprocessing import (
+from src.distributed.data.preprocessing import (
     FEATURE_COLUMNS,
     LABEL_COLUMN,
     build_feature_pipeline,

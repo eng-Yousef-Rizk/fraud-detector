@@ -1,0 +1,4 @@
+workers,wall_seconds,train_seconds_sum,speedup_wall,efficiency_wall,speedup_train,efficiency_train
+1,87.42,27.67,1.0,1.0,1.0,1.0
+2,84.05,28.36,1.04,0.52,0.976,0.488
+4,139.97,58.21,0.625,0.156,0.475,0.119

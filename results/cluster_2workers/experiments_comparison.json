@@ -1,0 +1,145 @@
+{
+  "metadata": {
+    "timestamp_utc": "2026-12-16T04:54:53.711893+00:00",
+    "git_commit": null,
+    "spark_version": "4.0.5",
+    "spark_master": "spark://spark-master:7077",
+    "python_version": "3.10.12",
+    "data_path": "/app/data/creditcard.csv",
+    "seed": 42,
+    "split_file": "/app/data/split_manifest.csv",
+    "resampling_applied_after_split": true,
+    "split_fractions": {
+      "train": 0.7,
+      "validation": 0.15,
+      "test": 0.15
+    },
+    "split_counts": {
+      "train": {
+        "rows": 227845,
+        "fraud": 394,
+        "legit": 227451
+      },
+      "validation": {
+        "rows": 0,
+        "fraud": 0,
+        "legit": 0
+      },
+      "test": {
+        "rows": 56962,
+        "fraud": 98,
+        "legit": 56864
+      }
+    },
+    "hyperparameters": {
+      "model": "LogisticRegression",
+      "reg_param": 1e-06,
+      "max_iter": 100,
+      "elastic_net_param": 0.0,
+      "decision_threshold": 0.5,
+      "undersample_ratio": 1.0
+    }
+  },
+  "experiments": [
+    {
+      "experiment": "baseline",
+      "strategy": "Unweighted Logistic Regression (no imbalance handling)",
+      "precision": 0.8311688311688312,
+      "recall": 0.6530612244897959,
+      "f1": 0.7314285714285713,
+      "pr_auc": 0.6769834619459428,
+      "roc_auc": 0.9555426911901475,
+      "accuracy": 0.9991748885221726,
+      "positive_prediction_rate": 0.0013517783785681682,
+      "training_time_seconds": 14.495391418999986,
+      "tp": 64,
+      "fp": 13,
+      "tn": 56851,
+      "fn": 34,
+      "train_rows": 227845,
+      "train_fraud": 394,
+      "train_legit": 227451,
+      "test_rows": 56962,
+      "test_fraud": 98,
+      "test_legit": 56864,
+      "timing_scope": "Pipeline.fit(train_df)"
+    },
+    {
+      "experiment": "class_weights",
+      "strategy": "Balanced Inverse Class Frequency Weights (weightCol)",
+      "precision": 0.061182868796736914,
+      "recall": 0.9183673469387755,
+      "f1": 0.1147227533460803,
+      "pr_auc": 0.6947594809332589,
+      "roc_auc": 0.9718355036865594,
+      "accuracy": 0.9756153224956989,
+      "positive_prediction_rate": 0.025824233699659423,
+      "training_time_seconds": 14.796315772000014,
+      "tp": 90,
+      "fp": 1381,
+      "tn": 55483,
+      "fn": 8,
+      "train_rows": 227845,
+      "train_fraud": 394,
+      "train_legit": 227451,
+      "test_rows": 56962,
+      "test_fraud": 98,
+      "test_legit": 56864,
+      "timing_scope": "Pipeline.fit(weighted_train_df)",
+      "class_weights": {
+        "0": 0.5008661206149896,
+        "1": 289.14340101522845
+      }
+    },
+    {
+      "experiment": "random_undersampling",
+      "strategy": "Random Undersampling on training split only (ratio 1:1)",
+      "precision": 0.03361972357116175,
+      "recall": 0.9183673469387755,
+      "f1": 0.06486486486486487,
+      "pr_auc": 0.6635691068418678,
+      "roc_auc": 0.971935724908982,
+      "accuracy": 0.9544433130859169,
+      "positive_prediction_rate": 0.04699624310944138,
+      "training_time_seconds": 5.104743625000026,
+      "tp": 90,
+      "fp": 2587,
+      "tn": 54277,
+      "fn": 8,
+      "train_rows": 788,
+      "train_fraud": 394,
+      "train_legit": 394,
+      "test_rows": 56962,
+      "test_fraud": 98,
+      "test_legit": 56864,
+      "timing_scope": "LogisticRegression.fit(undersampled_features_df)",
+      "undersampling_stats": {
+        "original_train_rows": 227845,
+        "original_train_fraud": 394,
+        "original_train_legit": 227451,
+        "sampled_train_rows": 788,
+        "sampled_train_fraud": 394,
+        "sampled_train_legit": 394,
+        "majority_to_minority_ratio": 1.0,
+        "beta": 0.0017322412299792043
+      },
+      "dal_pozzolo_calibration": {
+        "reference": "Dal Pozzolo et al. (2015)",
+        "beta": 0.0017322412299792043,
+        "threshold": 0.5,
+        "note": "PR-AUC and ROC-AUC are invariant under monotonic prior calibration; threshold-dependent metrics reflect p >= 0.5 after prior correction.",
+        "pr_auc": 0.6635691068418678,
+        "roc_auc": 0.971935724908982,
+        "precision": 0.2916666666666667,
+        "recall": 0.8571428571428571,
+        "f1": 0.4352331606217617,
+        "accuracy": 0.9961728871879498,
+        "positive_prediction_rate": 0.00505600224711211,
+        "tp": 84,
+        "fp": 204,
+        "tn": 56660,
+        "fn": 14
+      }
+    }
+  ]
+}
