@@ -1,0 +1,38 @@
+# Additional benchmark-only services.
+# Use together with the repository's root docker-compose.yml.
+services:
+  spark-master:
+    volumes:
+      - ./tests:/app/tests:ro
+
+  spark-worker-3:
+    build: .
+    image: fraud-spark:4.0.5
+    container_name: spark-worker-3
+    hostname: spark-worker-3
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --webui-port 8081
+    environment:
+      - SPARK_WORKER_CORES=1
+      - SPARK_WORKER_MEMORY=1g
+    volumes:
+      - ./src:/app/src:ro
+      - ./data:/app/data:ro
+      - ./results:/app/results
+    depends_on:
+      - spark-master
+
+  spark-worker-4:
+    build: .
+    image: fraud-spark:4.0.5
+    container_name: spark-worker-4
+    hostname: spark-worker-4
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --webui-port 8081
+    environment:
+      - SPARK_WORKER_CORES=1
+      - SPARK_WORKER_MEMORY=1g
+    volumes:
+      - ./src:/app/src:ro
+      - ./data:/app/data:ro
+      - ./results:/app/results
+    depends_on:
+      - spark-master
